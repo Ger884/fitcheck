@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Checkday</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="icon" type="image/jpg" href="img/logoicon.jpg">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px 0;
+        }
+        .container {
+            max-width: 1200px;
+        }
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .header h1 {
+            color: #667eea;
+            font-weight: bold;
+            margin: 0;
+        }
+        .workout-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        .workout-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .workout-card.completed {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border: 3px solid #4caf50;
+        }
+        .workout-card.rest-day {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            opacity: 0.8;
+        }
+        .day-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .day-emoji {
+            font-size: 2rem;
+        }
+        .exercise-list {
+            margin: 15px 0;
+        }
+        .exercise-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .exercise-item:last-child {
+            border-bottom: none;
+        }
+        .sets-info {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .video-btn {
+            background: #ff0000;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+        }
+        .video-btn:hover {
+            background: #cc0000;
+            color: white;
+            transform: scale(1.05);
+        }
+        .exercise-info {
+            flex: 1;
+        }
+        .duration {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .rest-badge {
+            background: #ff9800;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            display: inline-block;
+        }
+        .check-btn {
+            background: #4caf50;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            margin-top: 15px;
+            transition: all 0.3s;
+        }
+        .check-btn:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+        .completed-icon {
+            color: #4caf50;
+            font-size: 2rem;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+        .progress-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        .reset-btn {
+            background: #f44336;
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 25px;
+            margin-top: 15px;
+        }
+        .reset-btn:hover {
+            background: #da190b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header text-center">
+            <h1><i class="fas fa-dumbbell"></i> Fitness Checkday</h1>
+            <p class="text-muted mb-0">กดที่การ์ดเพื่อเช็คว่าออกกำลังกายแล้ว</p>
+        </div>
+
+        <div id="workoutSchedule"></div>
+
+        <div class="progress-section">
+            <h3><i class="fas fa-chart-line"></i> ความคืบหน้าสัปดาห์นี้</h3>
+            <div class="progress" style="height: 30px;">
+                <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated" 
+                     role="progressbar" style="width: 0%; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);">
+                    <span id="progressText" style="font-weight: bold;">0%</span>
+                </div>
+            </div>
+            <button class="btn reset-btn" onclick="resetProgress()">
+                <i class="fas fa-redo"></i> รีเซ็ตความคืบหน้า
+            </button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
+    <script>
+        const workoutSchedule = [
+            {
+                day: 'ศุกร์',
+                type: 'leg',
+                emoji: '🦵',
+                title: 'ขา',
+                exercises: [
+                    { name: 'Leg Press', sets: '4×6–10', video: 'https://youtu.be/kTM85YKV7ls?si=DTR2amN4ii4NUqSd' },
+                    { name: 'Leg Extension', sets: '3×8–12', video: 'https://youtu.be/dpn7z7nYRcQ?si=DiJM0hHPly2SrQsl' },
+                    { name: 'Seated Leg Curl', sets: '3×8–12', video: 'https://youtu.be/dpn7z7nYRcQ?si=DiJM0hHPly2SrQsl' },
+                    { name: 'Calf Raise', sets: '3×12–15', video: 'https://youtu.be/9p2CZv7le9w?si=enWPSSv3G5Aa3Chd' }
+                ],
+                duration: '1.5–2 ชม.'
+            },
+            {
+                day: 'เสาร์',
+                type: 'rest',
+                emoji: '❌',
+                title: 'พัก',
+                note: 'พักฟื้นเต็ม'
+            },
+            {
+                day: 'อาทิตย์',
+                type: 'back',
+                emoji: '🏋️‍♂️',
+                title: 'หลัง',
+                exercises: [
+                    { name: 'Lat Pulldown', sets: '4×8–12', video: 'https://youtu.be/JGeRYIZdojU?si=g4iRzpl0fHBrAPgf' },
+                    { name: 'Seated Cable Row', sets: '4×8–12', video: 'https://youtube.com/shorts/8Ho5UxDBsew?si=yEom0iUEQr2NGB4b' },
+                    { name: 'Assisted Pull-Up', sets: '3×6–10', video: 'https://youtu.be/BOqrRMjxkj8?si=ZvCq83W8XdC1irvj' },
+                    { name: 'Back Extension', sets: '3×10–15', video: 'https://youtu.be/10wUMPOERHs?si=fEu3sE9xd80j49WY' }
+                ],
+                duration: '1–2 ชม.'
+            },
+            {
+                day: 'จันทร์',
+                type: 'rest',
+                emoji: '❌',
+                title: 'พัก',
+                note: 'พักฟื้นเต็ม'
+            },
+            {
+                day: 'อังคาร',
+                type: 'chest',
+                emoji: '🤼',
+                title: 'อก',
+                exercises: [
+                    { name: 'Chest Press', sets: '4×8–12', video: 'https://youtube.com/shorts/QoK0kbtKWH0?si=lOZzlWgaa6S9nzS2' },
+                    { name: 'Incline Chest Press', sets: '3×6–10', video: 'https://youtu.be/I_dcachDaRI?si=T0l7ejwX_A3IKHZT' },
+                    { name: 'Pec Deck', sets: '4×8–12', video: 'https://youtu.be/rySIVVd5WDE?si=8IuVRrJkqDM6VBHY' },
+                    { name: 'Cable Fly (ถ้ามี)', sets: '3×10–12', video: 'https://youtu.be/hhruLxo9yZU?si=fiWmpOGGaZRFPJK1' }
+                ],
+                duration: '1–2 ชม.'
+            },
+            {
+                day: 'พุธ',
+                type: 'rest',
+                emoji: '❌',
+                title: 'พัก',
+                note: 'พักฟื้นเต็ม'
+            },
+            {
+                day: 'พฤหัส',
+                type: 'arms',
+                emoji: '💪',
+                title: 'แขน',
+                exercises: [
+                    { name: 'Biceps Curl Machine', sets: '4×8–12', video: 'https://youtu.be/rwo-3PTM8U4?si=_UkYqSwkLT90NaU3' },
+                    { name: 'Cable Curl', sets: '3×10–12', video: 'https://youtu.be/GNlopToAZyg?si=3i-5BMG5eIv2gBwa' },
+                    { name: 'Triceps Pushdown', sets: '4×8–12', video: 'https://youtube.com/shorts/1FjkhpZsaxc?si=1c8Sami0XfHORSDu' },
+                    { name: 'Dip Assist', sets: '3×6–10', video: 'https://youtube.com/shorts/LH9iZNaO7oU?si=Sat0fg0wc2uDrQkm' }
+                ],
+                duration: '1–2 ชม.'
+            }
+        ];
+
+        let completedWorkouts = JSON.parse(localStorage.getItem('completedWorkouts') || '{}');
+
+        function renderSchedule() {
+            const container = document.getElementById('workoutSchedule');
+            container.innerHTML = '';
+
+            workoutSchedule.forEach((workout, index) => {
+                const isCompleted = completedWorkouts[index] === true;
+                const cardClass = workout.type === 'rest' ? 'rest-day' : (isCompleted ? 'completed' : '');
+                
+                let cardContent = `
+                    <div class="workout-card ${cardClass}" onclick="toggleWorkout(${index})">
+                        ${isCompleted && workout.type !== 'rest' ? '<i class="fas fa-check-circle completed-icon"></i>' : ''}
+                        <div class="day-title">
+                            <span class="day-emoji">${workout.emoji}</span>
+                            <span>${workout.day} - ${workout.title}</span>
+                        </div>
+                `;
+
+                if (workout.type === 'rest') {
+                    cardContent += `
+                        <div class="mt-3">
+                            <span class="rest-badge">${workout.note}</span>
+                        </div>
+                    `;
+                } else {
+                    cardContent += `
+                        <div class="exercise-list">
+                            ${workout.exercises.map((ex, exIndex) => `
+                                <div class="exercise-item">
+                                    <div class="exercise-info">
+                                        <strong>${ex.name}</strong>
+                                        <span class="sets-info"> - ${ex.sets}</span>
+                                    </div>
+                                    <button class="video-btn" onclick="openVideo('${ex.video}', event)">
+                                        <i class="fab fa-youtube"></i> วิดีโอ
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <span class="duration"><i class="far fa-clock"></i> ${workout.duration}</span>
+                    `;
+                }
+
+                cardContent += '</div>';
+                container.innerHTML += cardContent;
+            });
+
+            updateProgress();
+        }
+
+        function toggleWorkout(index) {
+            const workout = workoutSchedule[index];
+            
+            if (workout.type === 'rest') {
+                swal("วันพัก 😊", "วันนี้เป็นวันพักนะ อย่าลืมพักฟื้นให้เพียงพอ!", "info");
+                return;
+            }
+
+            if (completedWorkouts[index]) {
+                swal({
+                    title: "ยกเลิกการเช็ค?",
+                    text: "คุณต้องการยกเลิกการเช็คการออกกำลังกายนี้หรือไม่?",
+                    icon: "warning",
+                    buttons: ["ไม่", "ใช่"],
+                }).then((willUncheck) => {
+                    if (willUncheck) {
+                        delete completedWorkouts[index];
+                        localStorage.setItem('completedWorkouts', JSON.stringify(completedWorkouts));
+                        renderSchedule();
+                        swal("ยกเลิกแล้ว!", "การเช็คถูกยกเลิกเรียบร้อย", "success");
+                    }
+                });
+            } else {
+                completedWorkouts[index] = true;
+                localStorage.setItem('completedWorkouts', JSON.stringify(completedWorkouts));
+                renderSchedule();
+                swal("เยี่ยมมาก! 💪", `คุณทำ${workout.title}เสร็จแล้ว! สู้ๆ!`, "success");
+            }
+        }
+
+        function openVideo(url, event) {
+            event.stopPropagation();
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        function updateProgress() {
+            const workoutDays = workoutSchedule.filter(w => w.type !== 'rest').length;
+            const completed = Object.keys(completedWorkouts).filter(key => {
+                const index = parseInt(key);
+                return workoutSchedule[index].type !== 'rest' && completedWorkouts[key];
+            }).length;
+            
+            const percentage = Math.round((completed / workoutDays) * 100);
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            
+            progressBar.style.width = percentage + '%';
+            progressText.textContent = `${completed}/${workoutDays} วัน (${percentage}%)`;
+        }
+
+        function resetProgress() {
+            swal({
+                title: "รีเซ็ตความคืบหน้า?",
+                text: "คุณต้องการล้างข้อมูลทั้งหมดและเริ่มใหม่หรือไม่?",
+                icon: "warning",
+                buttons: ["ยกเลิก", "รีเซ็ต"],
+                dangerMode: true,
+            }).then((willReset) => {
+                if (willReset) {
+                    completedWorkouts = {};
+                    localStorage.setItem('completedWorkouts', JSON.stringify(completedWorkouts));
+                    renderSchedule();
+                    swal("รีเซ็ตเรียบร้อย!", "เริ่มต้นใหม่อีกครั้ง สู้ๆ! 💪", "success");
+                }
+            });
+        }
+
+        function checkAutoReset() {
+            const now = new Date();
+            const lastReset = localStorage.getItem('lastResetDate');
+            const currentFriday = getNextFriday(now);
+            
+            // ถ้าไม่เคยรีเซ็ต หรือผ่านวันศุกร์ไปแล้ว
+            if (!lastReset || new Date(lastReset) < currentFriday) {
+                const dayOfWeek = now.getDay(); // 0=อาทิตย์, 5=ศุกร์
+                const hour = now.getHours();
+                const minute = now.getMinutes();
+                
+                // ถ้าเป็นวันศุกร์และเวลา 23:59
+                if (dayOfWeek === 5 && hour === 23 && minute === 59) {
+                    completedWorkouts = {};
+                    localStorage.setItem('completedWorkouts', JSON.stringify(completedWorkouts));
+                    localStorage.setItem('lastResetDate', now.toISOString());
+                    renderSchedule();
+                    swal("รีเซ็ตอัตโนมัติ! 🔄", "ระบบรีเซ็ตความคืบหน้าสำหรับสัปดาห์ใหม่แล้ว", "info");
+                }
+            }
+        }
+
+        function getNextFriday(date) {
+            const d = new Date(date);
+            d.setHours(23, 59, 0, 0);
+            const day = d.getDay();
+            const diff = day <= 5 ? 5 - day : 7 - day + 5;
+            d.setDate(d.getDate() + diff);
+            return d;
+        }
+
+        // ตรวจสอบทุกนาที
+        setInterval(checkAutoReset, 60000);
+
+        // Initialize
+        renderSchedule();
+        checkAutoReset();
+    </script>
+</body>
+</html>
